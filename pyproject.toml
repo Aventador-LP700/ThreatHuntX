@@ -8,7 +8,7 @@ dependencies = ["fastapi>=0.120", "uvicorn>=0.38", "pydantic>=2.12"]
 forensics = ["yara-python==4.5.4"]
 
 [dependency-groups]
-dev = ["httpx>=0.28", "pytest>=9", "ruff>=0.14", "pysigma>=0.11", "pip-audit>=2.9", "bandit>=1.8", "cyclonedx-bom>=7"]
+dev = ["httpx>=0.28", "pytest>=9", "ruff>=0.14", "pysigma>=2.1.2", "pip-audit>=2.9", "bandit>=1.8", "cyclonedx-bom>=7"]
 
 [tool.uv]
 package = false
