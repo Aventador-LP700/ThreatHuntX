@@ -12,6 +12,8 @@ curl -fsS http://127.0.0.1:8080/api/health
 
 On Windows PowerShell use `Invoke-RestMethod http://127.0.0.1:8080/api/health` in place of `curl -fsS`. On Bash, `./scripts/setup.sh doctor` shows Docker availability, memory, disk space and the local port check. `./scripts/setup.sh` builds and waits for both services. On a fresh build, Docker downloads the pinned base images and packages. The running application uses the bundled dataset and lessons offline.
 
+If you downloaded a review bundle, compare `SOURCE_COMMIT.txt` with the commit shown on its GitHub Actions run. From the unpacked bundle on Linux, run `sha256sum -c SHA256SUMS` before running `bash setup.sh install "ThreatHuntX Lab"`. Use a new directory. The packaged installer fetches that commit and checks it out in detached HEAD mode. The unbundled development script from the repository uses the current `main` branch for `install`.
+
 Open <http://127.0.0.1:8080/> and select **Start Learning** to open MFA Fatigue. Select **Browse scenario lab** to see all 40 scenarios and their countermeasures. [First 10 minutes](FIRST_10_MINUTES.md) · [Role-based learning paths](curricula/README.md)
 
 To save an assessment of all documented replays, run the terminal lab from the checkout while Compose is running.

@@ -14,11 +14,11 @@ Use separate changes for Python locks, npm locks, Docker image digest pins and u
 
 1. Verify local and CI evidence on the exact revision. Run the README from a fresh checkout. Record remaining live integration and platform work.
 2. Review the case studies, media, test outputs, disclosure links and third-party notices. Ask a new learner to use the first-hunt instructions and capture any friction.
-3. Make sure `scripts/setup.sh` references the release tag and update release notes. Use `./scripts/package-release.sh` on Linux to prepare the candidate and checksums.
-4. After approval, merge the reviewed revision and publish the `v0.1.0` release. Use repository settings to set public visibility and configure description and topics with an admin credential. Check the public clone and artifact downloads from a signed-out session.
+3. Update the release notes, commit the intended source and run `./scripts/package-release.sh` on Linux. Verify the checksums with `(cd build/release && sha256sum -c SHA256SUMS)`. Run `bash scripts/check-install.sh` to test installation from a local mirror.
+4. After approval, tag the exact commit recorded in `SOURCE_COMMIT.txt` and attach the matching artifacts. Check the public clone and downloads from a signed-out session.
 
 Keep Pages hosting optional. The static artifacts served by Pages contain educational sample data. Keep the writable Community Lab on localhost. [Release notes](RELEASE_NOTES.md) · [Roadmap](../ROADMAP.md)
 
 ## Community v2 review sequence
 
-Review PR #1 and the stacked enhancement PR separately. Preserve both branches and the existing v0.1.0 draft. The v2 candidate tracks its own source commit and checksums. For repository metadata, an administrator can open the repository's **About** panel and edit its description and topics. For required checks, use **Settings → Rules → Rulesets** after the default branch has the reviewed workflow. Follow the [Pages setup](../public-demo/README.md) for the read-only showcase.
+Preserve the existing v0.1.0 draft. The [v0.2.0 candidate](RELEASE_0_2.md) tracks its own source commit and checksums. Record the independent first-hunt walkthrough before publication. For repository metadata, an administrator can open the repository's **About** panel and edit its description and topics. For required checks, use **Settings → Rules → Rulesets** after the default branch has the reviewed workflow. Follow the [Pages setup](../public-demo/README.md) for the read-only showcase.

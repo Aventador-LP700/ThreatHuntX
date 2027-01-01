@@ -8,6 +8,7 @@
 - Add case, host, actor and source pivots, browser-local analysis, and JSON, CSV and printable case reports.
 - Add offline vendor adapters, an inert YARA exercise and recorded native Wazuh engine results.
 - Prepare a read-only Pages workflow, desktop setup guidance and reproducible release archives.
+- Pin packaged installers to the archived commit and test them against a local Git mirror.
 
 [Candidate notes](docs/RELEASE_0_2.md)
 

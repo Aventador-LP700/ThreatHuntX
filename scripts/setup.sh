@@ -16,8 +16,22 @@ docker info >/dev/null 2>&1 || error 'Start Docker and confirm your account can 
 if [[ "$action" == install ]]; then
   command -v git >/dev/null || error 'Install Git to clone the release.'
   destination=${2:-ThreatHuntX}
-  [[ ! -e "$destination" ]] || error "Choose an absent install directory. Run ./scripts/setup.sh inside an existing checkout."
-  git clone --depth 1 --branch v0.2.0 https://github.com/Aventador-LP700/ThreatHuntX.git -- "$destination"
+  [[ ! -e "$destination" && ! -L "$destination" ]] || error "Choose an absent install directory. Run ./scripts/setup.sh inside an existing checkout."
+  repository=https://github.com/Aventador-LP700/ThreatHuntX.git
+  # git archive expands this placeholder in both source bundles and the launcher.
+  revision='$Format:%H$'
+  if [[ "$revision" == '$'* ]]; then
+    printf 'Development installer: fetching the current main branch.\n'
+    git clone --depth 1 --branch main -- "$repository" "$destination"
+  else
+    [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || error 'Invalid release commit.'
+    mkdir -- "$destination"
+    git -C "$destination" init -q
+    git -C "$destination" remote add origin "$repository"
+    git -C "$destination" fetch --depth 1 --no-tags origin "$revision"
+    [[ $(git -C "$destination" rev-parse FETCH_HEAD) == "$revision" ]] || error 'Release commit mismatch.'
+    git -C "$destination" checkout --detach "$revision"
+  fi
   exec bash "$destination/scripts/setup.sh" up
 fi
 

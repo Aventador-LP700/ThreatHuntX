@@ -89,4 +89,4 @@ After the browser suite and media capture, Linux process status reported 54,792 
 
 ## Publication status
 
-The candidate is available through the authenticated repository and review PR. The connected GitHub credential returned HTTP 403 for repository settings updates, including the requested metadata operation. Public visibility, description and topics are pending repository administration. The ready tag also awaits a beginner walkthrough with an independent learner. Issue labels for contribution and triage are configured.
+The [repository](https://github.com/Aventador-LP700/ThreatHuntX) is public. Successful [CI runs](https://github.com/Aventador-LP700/ThreatHuntX/actions/workflows/ci.yml) provide a `community-v2-candidate` artifact to signed-in reviewers during the artifact retention period. The v0.2.0 release still awaits a beginner walkthrough with an independent learner.

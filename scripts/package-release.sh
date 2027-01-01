@@ -29,7 +29,12 @@ with ZipFile(sys.argv[1], "w") as archive:
             entry = ZipInfo(path.relative_to(root).as_posix())
             archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
 PYTHON
-cp scripts/setup.sh "$destination/setup.sh"
+git archive "$commit" scripts/setup.sh | tar -xOf - scripts/setup.sh > "$destination/setup.sh"
+grep -Fxq "  revision='$commit'" "$destination/setup.sh" || {
+  printf 'The release installer must be pinned to %s.\n' "$commit" >&2
+  exit 1
+}
+chmod +x "$destination/setup.sh"
 PYTHONPATH=backend uv run --locked python -m app.cli verify > "$destination/fixture-results.json"
 uv run --locked cyclonedx-py requirements --output-reproducible infra/docker/requirements.txt --output-file "$destination/python.cdx.json"
 npm --prefix frontend sbom --omit=dev --sbom-format=cyclonedx > "$destination/web.cdx.json"
