@@ -1,0 +1,55 @@
+name: Attach verified assets to a draft
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful CI push run on main for the draft's source commit
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: stage-draft
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      # No checkout, build, or execution of downloaded code in this job.
+      - name: Require an approved source branch and successful CI
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          jq -e '.path == ".github/workflows/ci.yml" and .event == "push" and
+            .head_branch == "main" and .conclusion == "success"' <<< "$run"
+          jq -r .head_sha <<< "$run" > expected-commit
+          gh run download "$RUN_ID" -n community-v2-candidate -D bundle
+      - name: Verify the exact bundle and require an empty matching draft
+        working-directory: bundle
+        run: |
+          set -euo pipefail
+          cmp ../expected-commit SOURCE_COMMIT.txt
+          sources=(threathuntx-*-source.tar.gz)
+          [[ ${#sources[@]} == 1 && "${sources[0]}" =~ ^threathuntx-([0-9]+\.[0-9]+\.[0-9]+)-source\.tar\.gz$ ]]
+          version=${BASH_REMATCH[1]}
+          files=(threathuntx-"$version"-{source,showcase}.{tar.gz,zip}
+            setup.sh SOURCE_COMMIT.txt fixture-results.json python.cdx.json web.cdx.json)
+          sha256sum "${files[@]}" | sort > ../calculated
+          sort SHA256SUMS > ../expected
+          diff -u ../expected ../calculated
+          draft=$(gh release view "v$version" --json isDraft,targetCommitish,assets)
+          jq -e --arg sha "$(cat SOURCE_COMMIT.txt)" \
+            '.isDraft and .targetCommitish == $sha and (.assets | length == 0)' <<< "$draft"
+          gh release upload "v$version" "${files[@]}" SHA256SUMS
+          gh release view "v$version" --json isDraft,assets \
+            | jq -e '.isDraft and (.assets | length == 10) and all(.assets[]; .state == "uploaded")'
